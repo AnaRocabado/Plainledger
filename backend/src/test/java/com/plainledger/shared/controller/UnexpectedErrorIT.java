@@ -73,21 +73,22 @@ class UnexpectedErrorIT {
 
     @Test
     void exceptionInAControllerIsAGenericProblemDetails500() throws Exception {
-        assertGenericProblem500(get("/api/test/controller-error"));
+        assertGenericProblem500(get("/api/test/controller-error"), "/api/test/controller-error");
     }
 
     @Test
     void exceptionOutsideSpringMvcIsAGenericProblemDetails500() throws Exception {
-        assertGenericProblem500(get("/api/test/filter-error"));
+        assertGenericProblem500(get("/api/test/filter-error"), "/api/test/filter-error");
     }
 
-    private static void assertGenericProblem500(HttpResponse<String> response) {
+    private static void assertGenericProblem500(HttpResponse<String> response, String requestedPath) {
         assertThat(response.statusCode()).isEqualTo(500);
         assertThat(response.headers().firstValue("Content-Type"))
                 .hasValueSatisfying(type -> assertThat(type).startsWith("application/problem+json"));
         JsonNode body = JsonMapper.builder().build().readTree(response.body());
         assertThat(body.get("status").asInt()).isEqualTo(500);
         assertThat(body.get("detail").asString()).isEqualTo("An unexpected error occurred.");
+        assertThat(body.get("instance").asString()).isEqualTo(requestedPath);
         assertThat(response.body()).doesNotContain(SECRET, "IllegalStateException", "at com.", "trace");
     }
 

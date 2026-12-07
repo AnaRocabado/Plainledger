@@ -23,6 +23,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  *
  * <p>Errors outside Spring MVC (servlet filters, the container) are rendered by {@link
  * ProblemDetailsErrorController}.
+ *
+ * <p><b>Spec 002 (Spring Security):</b> {@code AccessDeniedException} and {@code
+ * AuthenticationException} thrown by method security must reach Spring Security's handlers. Rethrow
+ * them from the catch-all, or they become 500s and the 404 for other users' data (RULE-14) is lost.
  */
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
