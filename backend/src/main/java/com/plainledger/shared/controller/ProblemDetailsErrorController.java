@@ -45,11 +45,6 @@ public class ProblemDetailsErrorController implements ErrorController {
     }
 
     private static URI originalUri(HttpServletRequest request) {
-        Object uri = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
-        try {
-            return uri instanceof String path ? URI.create(path) : null;
-        } catch (IllegalArgumentException notAUri) {
-            return null;
-        }
+        return ApiExceptionHandler.pathAsUri(request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI));
     }
 }
