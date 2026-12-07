@@ -18,7 +18,7 @@ Exact decimals at every layer, with one explicit policy:
 | Java | `BigDecimal` only. Built from strings or integers, never from `double`. Compared with `compareTo`/`signum`, never `equals` (which is scale-sensitive: `2.0 ≠ 2.00`). |
 | Division | Scale 18, `RoundingMode.HALF_EVEN`, through one shared policy class. Addition, subtraction and multiplication stay exact. |
 | Allocation | The last share receives the remainder, so the parts always sum to the whole (RULE-09, RULE-10). |
-| JSON | Decimals are **strings** in plain notation (`"0.000000010"`, never `1.0E-8`). Requests that send decimals as JSON numbers, or in exponent notation, are rejected with `400`. |
+| JSON | Decimals are **strings** in plain notation (`"0.000000010"`, never `1.0E-8`). Requests that send decimals as JSON numbers, in exponent notation, or longer than 100 characters are rejected with `400`. The length check runs before parsing: parsing a decimal string costs time quadratic in its length (1,000,000 digits take about 17 s), and every valid `NUMERIC(38,18)` value fits in 40 characters. |
 | Frontend | Decimal strings are opaque: formatted for display, never parsed into `number` for arithmetic. |
 
 Guardrails: Error Prone fails the build on `BigDecimalEquals` and `BigDecimalLiteralDouble`. ArchUnit forbids `double`/`float` in `domain` packages and any `BigDecimal` built from a `double`.
