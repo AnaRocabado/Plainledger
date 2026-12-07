@@ -4,7 +4,7 @@ name: plainledger
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     # Start as the image's postgres user instead of root (NFR-1). Without this, the entrypoint runs
     # as root and only the server process drops to postgres.
     user: postgres
