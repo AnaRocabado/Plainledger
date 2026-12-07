@@ -56,21 +56,29 @@ class DecimalJsonWebTest {
     }
 
     @Test
-    @Verifies({"FOUND-AC-07", "FOUND-AC-05"})
+    @Verifies("FOUND-AC-07")
     void requestsWithJsonNumbersAreRejectedAsProblemDetails() {
-        assertThat(post("{\"value\": 0.1}"))
-                .hasStatus(HttpStatus.BAD_REQUEST)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .isLenientlyEqualTo("{\"status\": 400}");
+        assertRejectedAsProblemDetails(post("{\"value\": 0.1}"));
     }
 
     @Test
     @Verifies("FOUND-AC-07")
-    void requestsWithExponentNotationAreRejected() {
-        assertThat(post("{\"value\": \"1e-8\"}"))
-                .hasStatus(HttpStatus.BAD_REQUEST)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+    void requestsWithExponentNotationAreRejectedAsProblemDetails() {
+        assertRejectedAsProblemDetails(post("{\"value\": \"1e-8\"}"));
+    }
+
+    @Test
+    @Verifies("FOUND-AC-07")
+    void requestsWithTooLongDecimalsAreRejectedAsProblemDetails() {
+        assertRejectedAsProblemDetails(post("{\"value\": \"" + "7".repeat(101) + "\"}"));
+    }
+
+    /** 400 Problem Details that reveal nothing about the parser or the code. */
+    private void assertRejectedAsProblemDetails(MockMvcTester.MockMvcRequestBuilder request) {
+        var response = assertThat(request);
+        response.hasStatus(HttpStatus.BAD_REQUEST).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        response.bodyJson().isLenientlyEqualTo("{\"status\": 400}");
+        response.bodyText().doesNotContain("tools.jackson", "Exception", "at com.", "at org.");
     }
 
     private MockMvcTester.MockMvcRequestBuilder post(String body) {

@@ -36,7 +36,7 @@ Added after the independent review (2026-12-07):
 - [x] **T10** — Close the architecture rule gaps: feature membership by base package, controller/repository placement, method references, floating point in type arguments and calls, one fixture per rule, fixtures outside the component-scan root
   - Covers: FOUND-AC-03, FOUND-AC-04
   - Done when: every rule (and every banned type) has a fixture that fails without it
-- [ ] **T11** — Harden the decimal JSON contract and its tests: 100-character limit before parsing, exact AC tags, stronger 400 assertions
+- [x] **T11** — Harden the decimal JSON contract and its tests: 100-character limit before parsing, exact AC tags, stronger 400 assertions
   - Covers: FOUND-AC-05, FOUND-AC-06, FOUND-AC-07
   - Done when: unit and web tests pass; a 1,000,000-digit string is rejected in milliseconds
 - [ ] **T12** — Close the traceability gaps: class-level failures as evidence, malformed AC definitions, one evidence file per Surefire fork
