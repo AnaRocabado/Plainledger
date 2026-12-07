@@ -7,19 +7,23 @@ export const STATUSES = ["draft", "approved", "in-progress", "done"];
 
 const AC_ID = String.raw`[A-Z][A-Z0-9]*-AC-\d{2,}`;
 const AC_DEFINITION = new RegExp(String.raw`^\s*[-*]\s+(~~)?\*\*(${AC_ID})\*\*`);
-const AC_ID_ANYWHERE = new RegExp(AC_ID, "g");
+// Looser than AC_ID on purpose: catches single-digit IDs such as FOUND-AC-1, which are not valid.
+const AC_ID_LIKE = /[A-Z][A-Z0-9]*-AC-\d+/g;
 const AC_REFERENCE = new RegExp(String.raw`\[(${AC_ID}(?:\s*,\s*${AC_ID})*)\]`, "g");
-const AC_SECTION_HEADING = /^#{2,3}\s+Acceptance criteria\s*$/i;
-const ANY_SECTION_HEADING = /^#{1,3}\s/;
+const HEADING = /^(#{1,6})\s/;
+const AC_SECTION_HEADING = /^#{2,3}\s+Acceptance criteria\b/i;
+const LIST_ITEM_OR_TABLE_ROW = /^\s*([-*+]|\d+[.)]|\|)\s?/;
 
 /**
  * Parses a spec.md: front matter (`id`, `title`, `prefix`, `status`) and acceptance criteria,
  * which are list items starting with a bold ID. A struck-through item (`~~**X-AC-01**~~`) is retired:
  * still a known ID, no longer required.
  *
- * Inside the "Acceptance criteria" section, an AC ID on any other line (a numbered list, a table, a
- * colon inside the bold) is reported in `malformed`: it looks like an AC but would never be enforced.
- * Line numbers are 1-based and count the front matter.
+ * Inside the "Acceptance criteria" section (with its sub-sections), a list item or table row that
+ * mentions an AC ID without being a definition (a numbered list, a table, a colon inside the bold, a
+ * single-digit ID) is reported in `malformed`: it looks like an AC but would never be enforced. Plain
+ * text, such as a continuation line that refers to another AC, is not. Line numbers are 1-based and
+ * count the front matter.
  */
 export function parseSpec(markdown, path) {
   const frontMatter = {};
@@ -37,18 +41,21 @@ export function parseSpec(markdown, path) {
   }
   const criteria = [];
   const malformed = [];
-  let inCriteriaSection = false;
+  let sectionLevel = 0; // heading level of the Acceptance criteria section we are in, 0 outside it
   for (let index = bodyStart; index < lines.length; index++) {
     const line = lines[index];
-    if (ANY_SECTION_HEADING.test(line)) {
-      inCriteriaSection = AC_SECTION_HEADING.test(line);
+    const heading = line.match(HEADING);
+    if (heading) {
+      const level = heading[1].length;
+      if (AC_SECTION_HEADING.test(line)) sectionLevel = level;
+      else if (sectionLevel > 0 && level <= sectionLevel) sectionLevel = 0; // sub-sections stay inside
       continue;
     }
     const definition = line.match(AC_DEFINITION);
     if (definition) {
       criteria.push({ id: definition[2], retired: Boolean(definition[1]), line: index + 1 });
-    } else if (inCriteriaSection) {
-      for (const [id] of line.matchAll(AC_ID_ANYWHERE)) malformed.push({ id, line: index + 1 });
+    } else if (sectionLevel > 0 && LIST_ITEM_OR_TABLE_ROW.test(line)) {
+      for (const [id] of line.matchAll(AC_ID_LIKE)) malformed.push({ id, line: index + 1 });
     }
   }
   return {
@@ -90,7 +97,8 @@ export function parseEvidenceJson(text, source) {
 
 /**
  * Parses JUnit XML (Vitest, node:test, Playwright). AC IDs come from `[ID]` in the test name.
- * Returns only test cases that reference at least one AC.
+ * Returns the test cases that reference at least one AC, and every failed test case: a file that
+ * fails to load is reported as one failed test case without an AC, and must not vanish.
  */
 export function parseJUnitXml(xml, source) {
   const results = [];
@@ -101,9 +109,9 @@ export function parseJUnitXml(xml, source) {
     );
     const name = attributes.name ?? "";
     const criteria = criteriaInName(name);
-    if (criteria.length === 0) continue;
     const body = match[2] ?? "";
     const status = /<(failure|error)\b/.test(body) ? "failed" : /<skipped\b/.test(body) ? "skipped" : "passed";
+    if (criteria.length === 0 && status !== "failed") continue;
     // node:test uses the constant classname "test"; it adds nothing to the name.
     const classname = attributes.classname && attributes.classname !== "test" ? attributes.classname : "";
     const test = classname ? `${classname} > ${name}` : name;
@@ -125,9 +133,8 @@ function decodeXml(value) {
  * Builds the AC -> tests matrix and the list of errors.
  *
  * Errors (always): invalid status, duplicate AC ID, AC prefix not matching its spec, an AC ID in the
- * Acceptance criteria section that is not a definition, a test referencing an unknown AC, a failed test
- * referencing an AC.
- * Errors (specs with status `done` only): an active AC without a passing test.
+ * Acceptance criteria section that is not a definition, a test referencing an unknown AC, any failed test.
+ * Errors (specs with status `done` only): no ACs at all, an active AC without a passing test.
  */
 export function evaluate(specs, results) {
   const errors = [];
@@ -137,10 +144,13 @@ export function evaluate(specs, results) {
     if (spec.criteria.length > 0 && !STATUSES.includes(spec.status)) {
       errors.push(`${spec.path}: status "${spec.status}" must be one of ${STATUSES.join(", ")}`);
     }
+    if (spec.status === "done" && spec.prefix && spec.criteria.length === 0) {
+      errors.push(`${spec.path}: status is done but the spec has no acceptance criteria`);
+    }
     for (const { id, line } of spec.malformed ?? []) {
       errors.push(
         `${spec.path}:${line}: ${id} is in the Acceptance criteria section but is not an AC definition ` +
-          `(expected "- **${id}** — ..."), so it would never be enforced`,
+          `(expected "- **${id}** — ..." with an ID of at least two digits), so it would never be enforced`,
       );
     }
     for (const criterion of spec.criteria) {
@@ -156,6 +166,9 @@ export function evaluate(specs, results) {
   }
 
   for (const result of results) {
+    if (result.status === "failed" && result.criteria.length === 0) {
+      errors.push(`test failed: ${result.test} (${result.source})`);
+    }
     for (const id of result.criteria) {
       const entry = known.get(id);
       if (!entry) {

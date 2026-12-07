@@ -54,7 +54,7 @@ Added after the second independent review (2026-12-07):
 - [x] **T15** — Error page keeps the original status and path; regression tests that 405 and 415 are not swallowed by the catch-all
   - Covers: FOUND-AC-05, FOUND-AC-10
   - Done when: web and integration tests pass
-- [ ] **T16** — Traceability: failed parameterized tests and test sources, failed tests without an AC, sub-sections and heading variants, `done` specs without ACs, single-digit IDs, no false errors for continuation lines
+- [x] **T16** — Traceability: failed parameterized tests and test sources, failed tests without an AC, sub-sections and heading variants, `done` specs without ACs, single-digit IDs, no false errors for continuation lines
   - Covers: FOUND-AC-09
   - Done when: each case has a test in the listener or tool suite
 - [ ] **T17** — Run the real frontend entry point in a test; relative redirects and no version in Nginx responses

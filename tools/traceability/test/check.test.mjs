@@ -70,6 +70,38 @@ describe("parsing", () => {
     ]);
   });
 
+  it("[FOUND-AC-09] keeps sub-sections inside the Acceptance criteria section and ignores continuation text", () => {
+    const markdown = [
+      "---",
+      "prefix: DEMO",
+      "status: done",
+      "---",
+      "## Acceptance criteria (v2)",
+      "",
+      "### Buying",
+      "",
+      "- **DEMO-AC-01** — Given a buy, then a purchase exists.",
+      "  It continues here and refers to DEMO-AC-02 as plain text.",
+      "1. **DEMO-AC-02** — numbered, under a sub-heading",
+      "- **DEMO-AC-3** — a single-digit ID",
+      "",
+      "## Open questions",
+      "",
+      "1. Is DEMO-AC-04 needed? (outside the section: not an error)",
+    ].join("\n");
+
+    const parsed = parseSpec(markdown, "spec.md");
+
+    assert.deepEqual(
+      parsed.criteria.map((c) => c.id),
+      ["DEMO-AC-01"],
+    );
+    assert.deepEqual(parsed.malformed, [
+      { id: "DEMO-AC-02", line: 11 },
+      { id: "DEMO-AC-3", line: 12 },
+    ]);
+  });
+
   it("[FOUND-AC-09] extracts one or several AC IDs from a test name", () => {
     assert.deepEqual(criteriaInName("App > [DEMO-AC-01] renders"), ["DEMO-AC-01"]);
     assert.deepEqual(criteriaInName("[DEMO-AC-01, DEMO-AC-02] and [DEMO-AC-03]"), ["DEMO-AC-01", "DEMO-AC-02", "DEMO-AC-03"]);
@@ -85,6 +117,7 @@ describe("parsing", () => {
         <testcase name="[DEMO-AC-03] later" time="0"><skipped type="skipped"/></testcase>
         <testcase name="[DEMO-AC-04] self-closing" time="0"/>
         <testcase name="no criteria" time="0"/>
+        <testcase classname="test" name="tools/smoke/broken.test.mjs" time="0"><failure message="SyntaxError"/></testcase>
       </testsuite></testsuites>`;
 
     assert.deepEqual(
@@ -94,6 +127,7 @@ describe("parsing", () => {
         { test: "[DEMO-AC-02] breaks", status: "failed", criteria: ["DEMO-AC-02"] },
         { test: "[DEMO-AC-03] later", status: "skipped", criteria: ["DEMO-AC-03"] },
         { test: "[DEMO-AC-04] self-closing", status: "passed", criteria: ["DEMO-AC-04"] },
+        { test: "tools/smoke/broken.test.mjs", status: "failed", criteria: [] },
       ],
     );
   });
@@ -187,8 +221,23 @@ describe("evaluation", () => {
     const { errors } = evaluate([draft], []);
 
     assert.deepEqual(errors, [
-      'specs/900-demo/spec.md:12: DEMO-AC-03 is in the Acceptance criteria section but is not an AC definition (expected "- **DEMO-AC-03** — ..."), so it would never be enforced',
+      'specs/900-demo/spec.md:12: DEMO-AC-03 is in the Acceptance criteria section but is not an AC definition (expected "- **DEMO-AC-03** — ..." with an ID of at least two digits), so it would never be enforced',
     ]);
+  });
+
+  it("[FOUND-AC-09] fails when a done spec has no acceptance criteria", () => {
+    const { errors } = evaluate([spec({ criteria: [] })], []);
+
+    assert.deepEqual(errors, ["specs/900-demo/spec.md: status is done but the spec has no acceptance criteria"]);
+  });
+
+  it("[FOUND-AC-09] fails on any failed test, with or without an AC", () => {
+    const { errors } = evaluate(
+      [spec({ status: "draft" })],
+      [{ test: "tools/smoke/broken.test.mjs", status: "failed", criteria: [], source: "junit.xml" }],
+    );
+
+    assert.deepEqual(errors, ["test failed: tools/smoke/broken.test.mjs (junit.xml)"]);
   });
 
   it("[FOUND-AC-09] fails on an unknown spec status", () => {

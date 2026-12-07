@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.TestSource;
@@ -55,7 +56,9 @@ public final class TraceabilityListener implements TestExecutionListener {
 
     @Override
     public void executionSkipped(TestIdentifier test, String reason) {
-        record(test, "skipped");
+        if (test.isTest()) {
+            record(test, "skipped");
+        }
     }
 
     @Override
@@ -73,13 +76,25 @@ public final class TraceabilityListener implements TestExecutionListener {
                         case ABORTED -> "skipped"; // a failed assumption is not evidence
                         case FAILED -> "failed";
                     });
-        } else if (result.getStatus() == TestExecutionResult.Status.FAILED && testPlan != null) {
-            // A class that fails as a whole (in @BeforeAll, or a container that cannot start) is
-            // reported without its tests. They count as failed, so no other test can hide it.
-            testPlan.getDescendants(test).stream()
-                    .filter(TestIdentifier::isTest)
+        } else if (result.getStatus() == TestExecutionResult.Status.FAILED) {
+            // A container that fails as a whole is reported without the tests it would have run: a
+            // class failing in @BeforeAll (or a container that cannot start), or a parameterized test
+            // whose arguments cannot be produced. Its tests, and parameterized tests that never got an
+            // invocation, count as failed, so no other test of the same AC can hide the failure.
+            Stream.concat(Stream.of(test), descendantsOf(test))
+                    .filter(t -> t.isTest() || isMethod(t))
                     .forEach(t -> record(t, "failed"));
         }
+    }
+
+    private Stream<TestIdentifier> descendantsOf(TestIdentifier container) {
+        TestPlan plan = testPlan;
+        return plan == null ? Stream.empty() : plan.getDescendants(container).stream();
+    }
+
+    /** Test templates (parameterized, repeated) and factories: containers with a method as source. */
+    private static boolean isMethod(TestIdentifier identifier) {
+        return identifier.getSource().filter(MethodSource.class::isInstance).isPresent();
     }
 
     @Override
@@ -87,13 +102,11 @@ public final class TraceabilityListener implements TestExecutionListener {
         suite.ifPresent(name -> write(name, List.copyOf(results)));
     }
 
+    /** Records tests that verify ACs, and every failure: the gate fails on any failed test. */
     private void record(TestIdentifier test, String status) {
-        if (!test.isTest()) {
-            return;
-        }
         Set<String> criteria =
                 test.getSource().map(TraceabilityListener::criteriaOf).orElse(Set.of());
-        if (!criteria.isEmpty()) {
+        if (!criteria.isEmpty() || status.equals("failed")) {
             results.add(new Result(testName(test), test.getDisplayName(), status, List.copyOf(criteria)));
         }
     }

@@ -8,11 +8,15 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.platform.launcher.Launcher;
 import org.junit.platform.launcher.core.LauncherConfig;
 import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
@@ -67,7 +71,31 @@ class TraceabilityListenerTest {
                 .contains("BrokenSetupTests#neverRuns\", \"name\": \"neverRuns()\", \"status\": \"failed\", "
                         + "\"criteria\": [\"SAMPLE-AC-04\", \"SAMPLE-AC-08\"]")
                 .contains("BrokenSetupTests#inheritsClassCriteria\", \"name\": \"inheritsClassCriteria()\", "
-                        + "\"status\": \"failed\", \"criteria\": [\"SAMPLE-AC-08\"]");
+                        + "\"status\": \"failed\", \"criteria\": [\"SAMPLE-AC-08\"]")
+                // A parameterized test has no invocations when its class fails: the template itself counts.
+                .contains("BrokenSetupTests#parameterized\", \"name\": \"parameterized(int)\", \"status\": \"failed\", "
+                        + "\"criteria\": [\"SAMPLE-AC-06\", \"SAMPLE-AC-08\"]");
+    }
+
+    @Test
+    void recordsAParameterizedTestWhoseSourceFailsAsFailed() throws IOException {
+        run(new TraceabilityListener(Optional.of("sample"), outputDir));
+
+        assertThat(Files.readString(outputDir.resolve("sample.json")))
+                .contains("BrokenSourceTests#fromBrokenSource\", \"name\": \"fromBrokenSource(int)\", "
+                        + "\"status\": \"failed\", \"criteria\": [\"SAMPLE-AC-07\"]");
+    }
+
+    /** The gate fails on any failed test, so failures are recorded even without an AC. */
+    @Test
+    void recordsFailedTestsWithoutCriteria() throws IOException {
+        run(new TraceabilityListener(Optional.of("sample"), outputDir));
+
+        String evidence = Files.readString(outputDir.resolve("sample.json"));
+        assertThat(evidence)
+                .contains("SampleTests$Unannotated#failsWithoutCriteria\", \"name\": \"failsWithoutCriteria()\", "
+                        + "\"status\": \"failed\", \"criteria\": []")
+                .doesNotContain("passesWithoutCriteria");
     }
 
     @Test
@@ -92,7 +120,11 @@ class TraceabilityListenerTest {
                 .build());
         launcher.execute(
                 LauncherDiscoveryRequestBuilder.request()
-                        .selectors(selectClass(SampleTests.class), selectClass(BrokenSetupTests.class))
+                        .selectors(
+                                selectClass(SampleTests.class),
+                                selectClass(SampleTests.Unannotated.class),
+                                selectClass(BrokenSetupTests.class),
+                                selectClass(BrokenSourceTests.class))
                         .build(),
                 listener);
     }
@@ -130,6 +162,18 @@ class TraceabilityListenerTest {
             @Test
             void inheritsFromEnclosingClass() {}
         }
+
+        /** Static, so it does not inherit SAMPLE-AC-09: its tests have no criteria at all. */
+        static class Unannotated {
+
+            @Test
+            void failsWithoutCriteria() {
+                throw new AssertionError("expected failure");
+            }
+
+            @Test
+            void passesWithoutCriteria() {}
+        }
     }
 
     /** Executed only by the nested launcher above. */
@@ -147,5 +191,23 @@ class TraceabilityListenerTest {
 
         @Test
         void inheritsClassCriteria() {}
+
+        @ParameterizedTest
+        @ValueSource(ints = {1, 2})
+        @Verifies("SAMPLE-AC-06")
+        void parameterized(int value) {}
+    }
+
+    /** Executed only by the nested launcher above. */
+    static class BrokenSourceTests {
+
+        static Stream<Integer> values() {
+            throw new IllegalStateException("expected source failure");
+        }
+
+        @ParameterizedTest
+        @MethodSource("values")
+        @Verifies("SAMPLE-AC-07")
+        void fromBrokenSource(int value) {}
     }
 }
