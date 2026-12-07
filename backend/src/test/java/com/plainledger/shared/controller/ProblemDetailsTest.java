@@ -1,4 +1,4 @@
-package com.plainledger.shared.web;
+package com.plainledger.shared.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

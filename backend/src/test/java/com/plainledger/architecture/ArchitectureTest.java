@@ -1,5 +1,6 @@
 package com.plainledger.architecture;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -37,6 +38,7 @@ class ArchitectureTest {
         JavaClasses tests = new ClassFileImporter()
                 .withImportOption(ImportOption.Predefined.ONLY_INCLUDE_TESTS)
                 .importPackages("com.plainledger");
+        assertThat(tests).as("imported test classes").isNotEmpty();
         ArchitectureRules.forBasePackage("com.plainledger")
                 .noBigDecimalFromDouble()
                 .check(tests);
@@ -71,8 +73,18 @@ class ArchitectureTest {
         }
 
         @Test
+        void helperClassUsingARepository() {
+            layering.assertViolation(ArchitectureRules::layerDirection, "OrderReader.repository");
+        }
+
+        @Test
         void repositoryUsingAService() {
             layering.assertViolation(ArchitectureRules::layerDirection, "AuditRepository.service");
+        }
+
+        @Test
+        void repositoryUsingAController() {
+            layering.assertViolation(ArchitectureRules::layerDirection, "ExportRepository.controller");
         }
     }
 
@@ -107,6 +119,12 @@ class ArchitectureTest {
                     "ReportService.settings",
                     "ReportService.job");
         }
+
+        @Test
+        void sharedCodeUsingAFeaturesRepository() {
+            isolation.assertViolation(
+                    ArchitectureRules::featuresUseEachOtherThroughServicesOrDomain, "StatusController.orders");
+        }
     }
 
     @Nested
@@ -121,6 +139,12 @@ class ArchitectureTest {
                     ArchitectureRules::controllersLiveInControllerPackages, "orders.web.OrderEndpoint");
             placement.assertNotReported(
                     ArchitectureRules::controllersLiveInControllerPackages, "orders.controller.OrderController");
+        }
+
+        @Test
+        void sharedControllerOutsideAControllerPackage() {
+            placement.assertViolation(
+                    ArchitectureRules::controllersLiveInControllerPackages, "shared.web.SharedEndpoint");
         }
 
         @Test
@@ -148,8 +172,18 @@ class ArchitectureTest {
         }
 
         @Test
-        void domainDependingOnAnotherLayer() {
+        void domainDependingOnAService() {
             purity.assertViolation(ArchitectureRules::domainIsFrameworkFree, "Shipment.shipping");
+        }
+
+        @Test
+        void domainDependingOnAController() {
+            purity.assertViolation(ArchitectureRules::domainIsFrameworkFree, "Receipt.controller");
+        }
+
+        @Test
+        void domainDependingOnARepository() {
+            purity.assertViolation(ArchitectureRules::domainIsFrameworkFree, "Ledger.repository");
         }
     }
 
@@ -186,7 +220,27 @@ class ArchitectureTest {
 
         @Test
         void callingAMethodThatReturnsFloatingPoint() {
-            floatingPoint.assertViolation(ArchitectureRules::domainHasNoFloatingPoint, "BigDecimal.doubleValue()");
+            floatingPoint.assertViolation(
+                    ArchitectureRules::domainHasNoFloatingPoint, "calls method <java.math.BigDecimal.doubleValue()>");
+        }
+
+        @Test
+        void referencingAMethodThatReturnsFloatingPoint() {
+            floatingPoint.assertViolation(
+                    ArchitectureRules::domainHasNoFloatingPoint,
+                    "references method <java.math.BigDecimal.doubleValue()>");
+        }
+
+        @Test
+        void callingAMethodThatTakesFloatingPoint() {
+            floatingPoint.assertViolation(
+                    ArchitectureRules::domainHasNoFloatingPoint, "calls method <java.lang.String.valueOf(double)>");
+        }
+
+        @Test
+        void jdkTypesBuiltOnDouble() {
+            floatingPoint.assertViolation(
+                    ArchitectureRules::domainHasNoFloatingPoint, "Statistics.summary", "Statistics.mean()");
         }
     }
 

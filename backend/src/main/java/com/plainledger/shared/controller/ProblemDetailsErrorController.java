@@ -1,4 +1,4 @@
-package com.plainledger.shared.web;
+package com.plainledger.shared.controller;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;

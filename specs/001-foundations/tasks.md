@@ -48,7 +48,7 @@ Added after the independent review (2026-12-07):
 
 Added after the second independent review (2026-12-07):
 
-- [ ] **T14** — Architecture rules: only services and repositories use repositories; shared code is checked like a feature; no placement exception for shared (error handling moves to `shared.controller`); a fixture for every rule part; method references and `java.*` double types in the domain
+- [x] **T14** — Architecture rules: only services and repositories use repositories; shared code is checked like a feature; no placement exception for shared (error handling moves to `shared.controller`); a fixture for every rule part; method references and `java.*` double types in the domain
   - Covers: FOUND-AC-03, FOUND-AC-04
   - Done when: every rule part and bypass has a fixture, proven by mutation
 - [ ] **T15** — Error page keeps the original status and path; regression tests that 405 and 415 are not swallowed by the catch-all
