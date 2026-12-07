@@ -67,6 +67,7 @@ Integration tests and `make up` need a running Docker daemon.
   - `controller` → `service` → `repository`. Controllers never touch repositories.
   - `domain` is plain Java: no Spring, no Jakarta, no persistence. Calculations live here so they can be property-tested.
   - A feature may use another feature's `service` or `domain`, never its `controller` or `repository`.
+  - `@Controller`/`@RestController` classes live in `controller` packages (or `shared`); Spring Data repositories in `repository` packages.
   - These rules are enforced by ArchUnit (`ArchitectureTest`). Do not weaken a rule to make a build pass.
 - **Money and quantities** (ADR-0006):
   - `BigDecimal` only. Never `double`/`float`. Never `new BigDecimal(double)` or `BigDecimal.valueOf(double)`.
