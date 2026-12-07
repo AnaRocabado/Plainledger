@@ -42,6 +42,6 @@ Added after the independent review (2026-12-07):
 - [x] **T12** — Close the traceability gaps: class-level failures as evidence, malformed AC definitions, one evidence file per Surefire fork
   - Covers: FOUND-AC-09
   - Done when: tool and listener tests cover each new failure condition
-- [ ] **T13** — Strengthen the stack checks: built bundle and identical deep links, nested deep link, hidden actuator endpoints, non-root `db` container
+- [x] **T13** — Strengthen the stack checks: built bundle and identical deep links, nested deep link, hidden actuator endpoints, non-root `db` container
   - Covers: FOUND-AC-01, FOUND-AC-08; NFR-1
   - Done when: `make up` + `make smoke` pass, and every service runs with a non-zero UID
