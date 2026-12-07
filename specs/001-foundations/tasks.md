@@ -57,6 +57,6 @@ Added after the second independent review (2026-12-07):
 - [x] **T16** — Traceability: failed parameterized tests and test sources, failed tests without an AC, sub-sections and heading variants, `done` specs without ACs, single-digit IDs, no false errors for continuation lines
   - Covers: FOUND-AC-09
   - Done when: each case has a test in the listener or tool suite
-- [ ] **T17** — Run the real frontend entry point in a test; relative redirects and no version in Nginx responses
+- [x] **T17** — Run the real frontend entry point in a test; relative redirects and no version in Nginx responses
   - Covers: FOUND-AC-08, FOUND-AC-01
   - Done when: `npm run check`, `make up` and `make smoke` pass

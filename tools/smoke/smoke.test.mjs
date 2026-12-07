@@ -66,6 +66,15 @@ describe(`stack at ${BASE_URL}`, () => {
     assert.equal(JSON.parse(body).status, 404);
   });
 
+  it("redirects relative to the web origin and does not reveal the server version", async () => {
+    for (const path of ["/api", "/assets"]) {
+      const { response } = await get(path);
+      assert.equal(response.status, 301, path);
+      assert.equal(response.headers.get("location"), `${path}/`, path);
+      assert.equal(response.headers.get("server"), "nginx", path);
+    }
+  });
+
   it("keeps every other Actuator endpoint unreachable from outside", async () => {
     for (const path of ["/actuator", "/actuator/", "/actuator/info", "/actuator/env", "/actuator/health/db"]) {
       const { response } = await get(path);
