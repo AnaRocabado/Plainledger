@@ -1,3 +1,7 @@
+# Minor and patch updates arrive as grouped pull requests and must pass CI like any change.
+# Major versions of the runtimes are architecture decisions (ADR-0002), not routine updates: they
+# are upgraded deliberately, together with the code and tests that depend on them, so Dependabot
+# ignores them below.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -15,6 +19,10 @@ updates:
     groups:
       frontend-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Types follow the Node.js major the frontend is built with (24 LTS, see frontend/Dockerfile).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -28,8 +36,20 @@ updates:
     directories: [/backend, /frontend]
     schedule:
       interval: weekly
+    ignore:
+      # Java 21 LTS (ADR-0002): the JDK that compiles and the JRE that runs move together.
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
+      # Node.js LTS lines only; odd majors are not LTS.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The PostgreSQL major is also pinned in the integration tests (TestcontainersConfiguration):
+      # upgrade both together.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]

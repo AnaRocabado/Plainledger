@@ -2,7 +2,7 @@
 id: "001"
 title: Foundations
 prefix: FOUND
-status: in-progress
+status: done
 ---
 
 # 001 — Foundations
@@ -69,3 +69,4 @@ None.
 | 2026-11-04 | FR-9: oxlint instead of ESLint, following the current official Vite template |
 | 2026-12-07 | After the independent review (`spec-verifier`): FR-8 states the real triggers (pull requests and pushes to `main`); AC-03 and AC-04 close the bypasses the review found; AC-07 adds a 100-character limit (parsing a 1,000,000-digit decimal takes 17 s of CPU); AC-09 adds malformed AC definitions and class-level test failures; new AC-10 covers unexpected errors, which FR-3 required but no AC tested. Pending owner review. |
 | 2026-12-07 | After the second independent review: AC-03 states the repository rule that closes the helper-class and shared-code bypasses; AC-04 covers method references and `java.*` double types; AC-09 covers sub-sections, `done` specs without ACs and any failed test; FR-3 is limited to errors the application produces, and errors produced by Nginx or Tomcat before the application are listed as out of scope. Pending owner review. |
+| 2026-12-07 | Done: traceability gate 10 / 10 in CI on PR #14 and on `main`. Spec and its amendments accepted by the owner. |

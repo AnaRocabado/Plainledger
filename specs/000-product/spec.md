@@ -42,7 +42,7 @@ One persona: a **self-directed retail investor** who buys and sells crypto on on
 
 | Spec | Feature | AC prefix | Depends on | Status |
 |---|---|---|---|---|
-| [001](../001-foundations/spec.md) | Foundations: one-command environment, CI, guardrails | `FOUND` | — | in progress |
+| [001](../001-foundations/spec.md) | Foundations: one-command environment, CI, guardrails | `FOUND` | — | done |
 | 002 | Accounts: register, log in, log out; all data scoped to the user | `ACCT` | 001 | not started |
 | 003 | Transaction ledger: record, edit, delete buys and sells with validation | `LEDGER` | 002 | not started |
 | 004 | Purchases and realized PnL: lowest-cost-first matching, purchase list, sell history | `REALIZED` | 003 | not started |

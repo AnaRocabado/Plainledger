@@ -1,8 +1,8 @@
 # 001 — Verification
 
-Spec: [spec.md](spec.md) · Verified on: 2026-12-07 · Code at commit `653a9e2` · Branch: `phase-1/foundations`
+Spec: [spec.md](spec.md) · Verified on: 2026-12-07 · Merged to `main` in PR #14 (`727bd36`), follow-up fix in PR #20 (`ef90fa8`)
 
-**Result: all 10 ACs verified locally, from a clean build and a fresh database volume.** The spec stays `in-progress` until two things happen: CI runs on this exact commit (task T8), and the owner reviews the spec, which was amended twice after independent review. With the status set to `done`, the gate passes in enforcing mode: checked on a copy of the specs, exit code 0.
+**Result: all 10 ACs verified, locally (from a clean build and a fresh database volume) and in CI (traceability gate 10 / 10).** The owner accepted the spec, which was amended twice after independent review. Status: `done`. From now on, CI fails if any FOUND AC loses its passing test.
 
 Environment: macOS on Apple Silicon (arm64), Docker Desktop 29.9.2 (Compose v5.6.1), Java 21.0.9, Node 24.15.
 
@@ -17,7 +17,7 @@ Environment: macOS on Apple Silicon (arm64), Docker Desktop 29.9.2 (Compose v5.6
 | `make up` on a fresh volume | ✅ db, backend and web healthy; every service runs as a non-root user (uids 70, 100, 101) |
 | `make smoke` through `http://localhost:3000` | ✅ 8 tests |
 | `make traceability` | ✅ **10 / 10** ACs covered by passing tests, no errors |
-| CI on GitHub | ⏳ Not run on this commit. The same workflows passed on Dependabot pull requests based on this branch. |
+| CI on GitHub (PR #14 and the merge to `main`) | ✅ All jobs green; traceability gate **10 / 10** from 20 result files ([run 47940761081](https://github.com/AnaRocabado/Plainledger/actions/runs/47940761081)); backend and web images published to GHCR |
 
 ## Acceptance criteria
 
@@ -89,8 +89,14 @@ A guardrail that never fails proves nothing. Each one below was broken on purpos
 | CI publishes amd64 images only | arm64 verified by this run (Apple Silicon). Multi-arch publishing when someone needs the images. |
 | "A machine with only Docker" (NFR-01) cannot be proven by a test; the CI runner has more tools | Accepted |
 
-## Pending before `done`
+## After the merge
 
-1. **CI on this exact commit (T8).** GitHub has no `main` branch yet. Once `main` exists and a pull request from this branch is open, CI runs every job on this commit.
-2. **Owner review** of the spec: two amendment rounds, see its changelog. Also the `Proposed` ADRs (0006, 0008, 0009).
-3. Set `status: done`. From then on, CI fails if any FOUND AC loses its passing test.
+Dependabot PR #15 (Spring Boot 4.2, Error Prone 2.53, Spotless 3.12, Maven 3.10.2) failed `UnexpectedErrorIT`. With Spring Boot 4.2, the framework no longer fills in `instance` for a `ProblemDetail` returned by an `@ExceptionHandler`. The response was still a generic 500 in Problem Details format, but without the requested path.
+
+PR #20 sets `instance` explicitly instead of relying on the framework's default. It was verified with Spring Boot 4.1.2 and 4.2 (77 unit and 3 integration tests on each), and CI on `main` is green.
+
+## Closing
+
+- CI on GitHub: traceability gate 10 / 10 on PR #14 and on `main` (task T8).
+- The owner accepted the spec after its two amendment rounds, and ADR-0006, ADR-0008 and ADR-0009.
+- Status set to `done`: the traceability gate now enforces every FOUND AC.

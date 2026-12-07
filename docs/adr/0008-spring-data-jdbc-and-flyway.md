@@ -1,6 +1,6 @@
 # ADR-0008: Spring Data JDBC and Flyway for persistence
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-07)
 - **Date:** 2026-11-04
 
 ## Context
