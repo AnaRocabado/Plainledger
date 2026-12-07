@@ -1,6 +1,7 @@
 package com.plainledger.shared.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -38,6 +39,20 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception exception, HttpServletRequest request) {
         log.error("Unexpected error handling {} {}", request.getMethod(), request.getRequestURI(), exception);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR_DETAIL);
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR_DETAIL);
+        // Set explicitly instead of relying on the framework: with Spring Boot 4.2 it is no longer
+        // filled in for handler methods (caught by UnexpectedErrorIT on Dependabot PR #15).
+        problem.setInstance(pathAsUri(request.getRequestURI()));
+        return problem;
+    }
+
+    /** The requested path as a Problem Details {@code instance}, or null if it is not a valid URI. */
+    static URI pathAsUri(Object path) {
+        try {
+            return path instanceof String value ? URI.create(value) : null;
+        } catch (IllegalArgumentException notAUri) {
+            return null;
+        }
     }
 }
