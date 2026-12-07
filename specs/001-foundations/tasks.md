@@ -25,7 +25,7 @@ Each task is one commit. Tick a task only when its checks are green.
 - [x] **T7** — Add the CI workflows: build/test jobs, stack smoke, traceability gate, image builds, CodeQL, Dependabot
   - Covers: FR-8, FR-9 (no AC)
   - Done when: workflows pass on GitHub
-- [ ] **T8** — Verify the feature against its ACs and write `verification.md`
+- [x] **T8** — Verify the feature against its ACs and write `verification.md`
   - Done when: all FOUND ACs show passing tests in the CI traceability report
 
 Added after the independent review (2026-12-07):

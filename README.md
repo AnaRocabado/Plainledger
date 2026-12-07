@@ -4,7 +4,7 @@ A multi-user crypto investment **tracker** that records every buy and sell and d
 
 > **Show the real numbers, not the flattering ones.**
 
-🚧 **Status: foundations in progress.** No user-facing features yet. See the [feature map](specs/000-product/spec.md#5-scope).
+🚧 **Status: foundations done** ([spec 001](specs/001-foundations/spec.md), verified in CI). No user-facing features yet; accounts (spec 002) come next. See the [feature map](specs/000-product/spec.md#5-scope).
 
 ## Run it
 
