@@ -75,7 +75,7 @@ Integration tests and `make up` need a running Docker daemon.
   - Decimals travel as JSON **strings** in plain notation; requests with JSON numbers for decimal fields are rejected.
 - **Derived state is computed, never stored** (ADR-0004, ADR-0005). The transaction ledger is the only persisted financial state.
 - **Data isolation**: every query is scoped to the authenticated user. Another user's resource is reported as `404`, not `403`.
-- Errors are RFC 9457 Problem Details (`application/problem+json`).
+- Errors are RFC 9457 Problem Details (`application/problem+json`), produced by `shared.web`. Domain errors extend `ErrorResponseException`; never use `@ResponseStatus` exceptions (the catch-all handler would turn them into a 500). Unexpected errors return a generic 500 and are logged, never echoed to the client.
 - Persistence: Spring Data JDBC; schema changes only through new Flyway migrations (`V<n>__<description>.sql`). Never edit an applied migration.
 
 ## Frontend conventions

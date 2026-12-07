@@ -30,7 +30,7 @@ Each task is one commit. Tick a task only when its checks are green.
 
 Added after the independent review (2026-12-07):
 
-- [ ] **T9** — Return Problem Details for unexpected errors
+- [x] **T9** — Return Problem Details for unexpected errors
   - Covers: FOUND-AC-10
   - Done when: an integration test through a real HTTP port fails before the fix and passes after
 - [ ] **T10** — Close the architecture rule gaps: feature membership by base package, controller/repository placement, method references, floating point in type arguments and calls, one fixture per rule, fixtures outside the component-scan root
