@@ -39,6 +39,7 @@ public final class TraceabilityListener implements TestExecutionListener {
     private final Optional<String> suite;
     private final Path outputDir;
     private final List<Result> results = Collections.synchronizedList(new ArrayList<>());
+    private volatile TestPlan testPlan;
 
     /** Used by the JUnit Platform: configured through system properties. */
     public TraceabilityListener() {
@@ -58,14 +59,27 @@ public final class TraceabilityListener implements TestExecutionListener {
     }
 
     @Override
+    public void testPlanExecutionStarted(TestPlan testPlan) {
+        this.testPlan = testPlan;
+    }
+
+    @Override
     public void executionFinished(TestIdentifier test, TestExecutionResult result) {
-        record(
-                test,
-                switch (result.getStatus()) {
-                    case SUCCESSFUL -> "passed";
-                    case ABORTED -> "skipped"; // a failed assumption is not evidence
-                    case FAILED -> "failed";
-                });
+        if (test.isTest()) {
+            record(
+                    test,
+                    switch (result.getStatus()) {
+                        case SUCCESSFUL -> "passed";
+                        case ABORTED -> "skipped"; // a failed assumption is not evidence
+                        case FAILED -> "failed";
+                    });
+        } else if (result.getStatus() == TestExecutionResult.Status.FAILED && testPlan != null) {
+            // A class that fails as a whole (in @BeforeAll, or a container that cannot start) is
+            // reported without its tests. They count as failed, so no other test can hide it.
+            testPlan.getDescendants(test).stream()
+                    .filter(TestIdentifier::isTest)
+                    .forEach(t -> record(t, "failed"));
+        }
     }
 
     @Override

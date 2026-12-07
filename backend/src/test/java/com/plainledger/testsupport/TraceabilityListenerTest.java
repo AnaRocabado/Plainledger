@@ -1,12 +1,14 @@
 package com.plainledger.testsupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,31 @@ class TraceabilityListenerTest {
     }
 
     @Test
+    void recordsAFailedAssumptionAsSkippedNotAsEvidence() throws IOException {
+        run(new TraceabilityListener(Optional.of("sample"), outputDir));
+
+        assertThat(Files.readString(outputDir.resolve("sample.json")))
+                .contains("SampleTests#aborted\", \"name\": \"aborted()\", \"status\": \"skipped\", "
+                        + "\"criteria\": [\"SAMPLE-AC-05\", \"SAMPLE-AC-09\"]");
+    }
+
+    /**
+     * When a class fails before its tests run (here in {@code @BeforeAll}, in real life for example a
+     * container that cannot start), JUnit reports only the class. Its tests must still count as failed
+     * for their ACs, or another passing test of the same AC would hide the failure.
+     */
+    @Test
+    void recordsTheTestsOfAFailedClassAsFailed() throws IOException {
+        run(new TraceabilityListener(Optional.of("sample"), outputDir));
+
+        assertThat(Files.readString(outputDir.resolve("sample.json")))
+                .contains("BrokenSetupTests#neverRuns\", \"name\": \"neverRuns()\", \"status\": \"failed\", "
+                        + "\"criteria\": [\"SAMPLE-AC-04\", \"SAMPLE-AC-08\"]")
+                .contains("BrokenSetupTests#inheritsClassCriteria\", \"name\": \"inheritsClassCriteria()\", "
+                        + "\"status\": \"failed\", \"criteria\": [\"SAMPLE-AC-08\"]");
+    }
+
+    @Test
     void writesNothingWithoutASuiteName() throws IOException {
         run(new TraceabilityListener(Optional.empty(), outputDir));
 
@@ -65,7 +92,7 @@ class TraceabilityListenerTest {
                 .build());
         launcher.execute(
                 LauncherDiscoveryRequestBuilder.request()
-                        .selectors(selectClass(SampleTests.class))
+                        .selectors(selectClass(SampleTests.class), selectClass(BrokenSetupTests.class))
                         .build(),
                 listener);
     }
@@ -92,10 +119,33 @@ class TraceabilityListenerTest {
         @Test
         void inheritsClassCriteria() {}
 
+        @Test
+        @Verifies("SAMPLE-AC-05")
+        void aborted() {
+            assumeTrue(false, "expected abort");
+        }
+
         @Nested
         class Inner {
             @Test
             void inheritsFromEnclosingClass() {}
         }
+    }
+
+    /** Executed only by the nested launcher above. */
+    @Verifies("SAMPLE-AC-08")
+    static class BrokenSetupTests {
+
+        @BeforeAll
+        static void setUp() {
+            throw new IllegalStateException("expected setup failure");
+        }
+
+        @Test
+        @Verifies("SAMPLE-AC-04")
+        void neverRuns() {}
+
+        @Test
+        void inheritsClassCriteria() {}
     }
 }

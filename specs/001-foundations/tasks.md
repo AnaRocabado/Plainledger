@@ -39,7 +39,7 @@ Added after the independent review (2026-12-07):
 - [x] **T11** — Harden the decimal JSON contract and its tests: 100-character limit before parsing, exact AC tags, stronger 400 assertions
   - Covers: FOUND-AC-05, FOUND-AC-06, FOUND-AC-07
   - Done when: unit and web tests pass; a 1,000,000-digit string is rejected in milliseconds
-- [ ] **T12** — Close the traceability gaps: class-level failures as evidence, malformed AC definitions, one evidence file per Surefire fork
+- [x] **T12** — Close the traceability gaps: class-level failures as evidence, malformed AC definitions, one evidence file per Surefire fork
   - Covers: FOUND-AC-09
   - Done when: tool and listener tests cover each new failure condition
 - [ ] **T13** — Strengthen the stack checks: built bundle and identical deep links, nested deep link, hidden actuator endpoints, non-root `db` container

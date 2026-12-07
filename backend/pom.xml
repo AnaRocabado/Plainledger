@@ -23,7 +23,7 @@
         <spotless.version>3.11.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <jacoco.version>0.8.16</jacoco.version>
-        <!-- Name of the evidence file written by TraceabilityListener (see ADR-0009). -->
+        <!-- Directory of the evidence files written by TraceabilityListener, one per fork (ADR-0009). -->
         <traceability.dir>${project.build.directory}/traceability</traceability.dir>
     </properties>
 
@@ -147,7 +147,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <systemPropertyVariables>
-                        <plainledger.traceability.suite>backend-unit</plainledger.traceability.suite>
+                        <plainledger.traceability.suite>backend-unit-${surefire.forkNumber}</plainledger.traceability.suite>
                         <plainledger.traceability.dir>${traceability.dir}</plainledger.traceability.dir>
                     </systemPropertyVariables>
                 </configuration>
@@ -159,7 +159,7 @@
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <systemPropertyVariables>
-                        <plainledger.traceability.suite>backend-integration</plainledger.traceability.suite>
+                        <plainledger.traceability.suite>backend-integration-${surefire.forkNumber}</plainledger.traceability.suite>
                         <plainledger.traceability.dir>${traceability.dir}</plainledger.traceability.dir>
                     </systemPropertyVariables>
                 </configuration>

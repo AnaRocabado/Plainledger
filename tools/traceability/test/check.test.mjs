@@ -39,6 +39,37 @@ describe("parsing", () => {
     assert.deepEqual(parsed.criteria, []);
   });
 
+  it("[FOUND-AC-09] reports AC IDs in the Acceptance criteria section that are not written as definitions", () => {
+    const markdown = [
+      "---",
+      "prefix: DEMO",
+      "status: draft",
+      "---",
+      "## Acceptance criteria",
+      "",
+      "- **DEMO-AC-01** — like DEMO-AC-02, but for sells",
+      "- **DEMO-AC-03:** — colon inside the bold",
+      "1. **DEMO-AC-04** — numbered list",
+      "| DEMO-AC-05 | table row |",
+      "",
+      "## Open questions",
+      "",
+      "- Should DEMO-AC-06 exist? (outside the section: a mention, not an error)",
+    ].join("\n");
+
+    const parsed = parseSpec(markdown, "spec.md");
+
+    assert.deepEqual(
+      parsed.criteria.map((c) => c.id),
+      ["DEMO-AC-01"],
+    );
+    assert.deepEqual(parsed.malformed, [
+      { id: "DEMO-AC-03", line: 8 },
+      { id: "DEMO-AC-04", line: 9 },
+      { id: "DEMO-AC-05", line: 10 },
+    ]);
+  });
+
   it("[FOUND-AC-09] extracts one or several AC IDs from a test name", () => {
     assert.deepEqual(criteriaInName("App > [DEMO-AC-01] renders"), ["DEMO-AC-01"]);
     assert.deepEqual(criteriaInName("[DEMO-AC-01, DEMO-AC-02] and [DEMO-AC-03]"), ["DEMO-AC-01", "DEMO-AC-02", "DEMO-AC-03"]);
@@ -148,6 +179,16 @@ describe("evaluation", () => {
     const { errors } = evaluate([spec({ criteria: ["OTHER-AC-01"] })], [passed("t", "OTHER-AC-01")]);
 
     assert.deepEqual(errors, ['OTHER-AC-01 in specs/900-demo/spec.md does not match the spec\'s prefix "DEMO"']);
+  });
+
+  it("[FOUND-AC-09] fails on malformed AC definitions, whatever the spec status", () => {
+    const draft = { ...spec({ status: "draft" }), malformed: [{ id: "DEMO-AC-03", line: 12 }] };
+
+    const { errors } = evaluate([draft], []);
+
+    assert.deepEqual(errors, [
+      'specs/900-demo/spec.md:12: DEMO-AC-03 is in the Acceptance criteria section but is not an AC definition (expected "- **DEMO-AC-03** — ..."), so it would never be enforced',
+    ]);
   });
 
   it("[FOUND-AC-09] fails on an unknown spec status", () => {
