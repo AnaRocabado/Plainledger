@@ -11,7 +11,7 @@ Short records of decisions that shape the system, with their trade-offs. Format:
 | [0003](0003-feature-packages-with-layers.md) | Package by feature, with controller/service/repository layers inside each feature | Accepted |
 | [0004](0004-mutable-ledger.md) | The transaction ledger is mutable; history is validated by replay | Accepted |
 | [0005](0005-compute-derived-state-on-read.md) | Derived state is computed on every read, never stored | Accepted |
-| [0006](0006-exact-decimal-arithmetic.md) | Exact decimal arithmetic end to end | Proposed |
+| [0006](0006-exact-decimal-arithmetic.md) | Exact decimal arithmetic end to end | Accepted |
 | [0007](0007-server-side-sessions.md) | Server-side sessions with a same-origin cookie | Accepted |
-| [0008](0008-spring-data-jdbc-and-flyway.md) | Spring Data JDBC and Flyway for persistence | Proposed |
-| [0009](0009-acceptance-criteria-traceability.md) | Acceptance criteria traceability enforced in CI | Proposed |
+| [0008](0008-spring-data-jdbc-and-flyway.md) | Spring Data JDBC and Flyway for persistence | Accepted |
+| [0009](0009-acceptance-criteria-traceability.md) | Acceptance criteria traceability enforced in CI | Accepted |

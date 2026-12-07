@@ -1,6 +1,6 @@
 # ADR-0009: Acceptance criteria traceability enforced in CI
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-07)
 - **Date:** 2026-11-04
 
 ## Context
