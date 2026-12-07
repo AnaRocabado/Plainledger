@@ -64,14 +64,14 @@ Integration tests and `make up` need a running Docker daemon.
 
 - **Package by feature, layers inside each feature** (ADR-0003):
   `com.plainledger.<feature>.{controller,service,repository,domain}`; cross-cutting code lives in `com.plainledger.shared`.
-  - `controller` → `service` → `repository`. Controllers never touch repositories.
+  - `controller` → `service` → `repository`. Only services (and other repositories) use repositories.
   - `domain` is plain Java: no Spring, no Jakarta, no persistence. Calculations live here so they can be property-tested.
-  - A feature may use another feature's `service` or `domain`, never its `controller` or `repository`.
-  - `@Controller`/`@RestController` classes live in `controller` packages (or `shared`); Spring Data repositories in `repository` packages.
+  - A feature (and `shared`) may use another feature's `service` or `domain`, never its `controller` or `repository`.
+  - `@Controller`/`@RestController` classes live in `controller` packages, `shared` included; Spring Data repositories in `repository` packages.
   - These rules are enforced by ArchUnit (`ArchitectureTest`). Do not weaken a rule to make a build pass.
 - **Money and quantities** (ADR-0006):
   - `BigDecimal` only. Never `double`/`float`. Never `new BigDecimal(double)` or `BigDecimal.valueOf(double)`.
-  - Compare with `compareTo`/`signum`, never `equals` (Error Prone fails the build).
+  - Compare with `compareTo`/`signum`, never `equals` (Error Prone fails the build). Records and `Objects.equals` call `BigDecimal.equals` without Error Prone noticing: do not rely on record equality for values holding `BigDecimal`, or normalize the scale first.
   - Division only through the shared decimal policy (scale 18, `HALF_EVEN`). Allocations must sum exactly to the total (remainder goes to the last share).
   - Decimals travel as JSON **strings** in plain notation; requests with JSON numbers for decimal fields are rejected.
 - **Derived state is computed, never stored** (ADR-0004, ADR-0005). The transaction ledger is the only persisted financial state.

@@ -45,3 +45,18 @@ Added after the independent review (2026-12-07):
 - [x] **T13** — Strengthen the stack checks: built bundle and identical deep links, nested deep link, hidden actuator endpoints, non-root `db` container
   - Covers: FOUND-AC-01, FOUND-AC-08; NFR-1
   - Done when: `make up` + `make smoke` pass, and every service runs with a non-zero UID
+
+Added after the second independent review (2026-12-07):
+
+- [ ] **T14** — Architecture rules: only services and repositories use repositories; shared code is checked like a feature; no placement exception for shared (error handling moves to `shared.controller`); a fixture for every rule part; method references and `java.*` double types in the domain
+  - Covers: FOUND-AC-03, FOUND-AC-04
+  - Done when: every rule part and bypass has a fixture, proven by mutation
+- [ ] **T15** — Error page keeps the original status and path; regression tests that 405 and 415 are not swallowed by the catch-all
+  - Covers: FOUND-AC-05, FOUND-AC-10
+  - Done when: web and integration tests pass
+- [ ] **T16** — Traceability: failed parameterized tests and test sources, failed tests without an AC, sub-sections and heading variants, `done` specs without ACs, single-digit IDs, no false errors for continuation lines
+  - Covers: FOUND-AC-09
+  - Done when: each case has a test in the listener or tool suite
+- [ ] **T17** — Run the real frontend entry point in a test; relative redirects and no version in Nginx responses
+  - Covers: FOUND-AC-08, FOUND-AC-01
+  - Done when: `npm run check`, `make up` and `make smoke` pass

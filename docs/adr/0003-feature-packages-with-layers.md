@@ -23,11 +23,11 @@ com.plainledger
 
 Rules, enforced by ArchUnit tests in CI:
 
-1. Layer direction: `controller → service → repository`. Controllers never use repositories; lower layers never use upper ones.
+1. Layer direction: `controller → service → repository`. Only services (and other repositories) use repositories; lower layers never use upper ones.
 2. `domain` is framework-free: no Spring, no Jakarta, no other layer. This is where property-based tests target the calculation invariants.
-3. A feature may use another feature's `service` or `domain`, never its `controller` or `repository`. This applies to every class of the feature, including classes at its root or in other packages.
+3. A feature may use another feature's `service` or `domain`, never its `controller` or `repository`. This applies to every class of the feature, including classes at its root or in other packages, and to `shared` code.
 4. No binary floating point (`double`/`float`) in `domain`, and no `BigDecimal` built from a `double` anywhere (see ADR-0006).
-5. Spring MVC controllers live in `controller` packages and Spring Data repositories in `repository` packages, so rules 1–3 cannot be bypassed by naming a package differently. *(Added 2026-12-07 after the independent review of spec 001.)*
+5. Spring MVC controllers live in `controller` packages and Spring Data repositories in `repository` packages, `shared` included, so naming a package differently does not escape rules 1–3. *(Rules 1, 3 and 5 sharpened on 2026-12-07 after the independent reviews of spec 001.)*
 
 ## Consequences
 
