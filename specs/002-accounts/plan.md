@@ -1,6 +1,6 @@
 # 002 — Technical plan
 
-Spec: [spec.md](spec.md)
+Spec: [spec.md](spec.md) · Approved by the owner on 2026-12-08
 
 ## Approach
 
