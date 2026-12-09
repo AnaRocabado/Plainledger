@@ -28,6 +28,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/plainledger
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-plainledger}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-plainledger}
+      # Encryption keys for personal data (ADR-0012), from .env: `make up` generates them.
+      PLAINLEDGER_EMAIL_KEY: ${PLAINLEDGER_EMAIL_KEY:?missing; run `make up`, which generates the local keys in .env}
+      PLAINLEDGER_LOOKUP_KEY: ${PLAINLEDGER_LOOKUP_KEY:?missing; run `make up`, which generates the local keys in .env}
     depends_on:
       db:
         condition: service_healthy

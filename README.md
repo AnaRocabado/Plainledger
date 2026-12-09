@@ -8,7 +8,7 @@ A multi-user crypto investment **tracker** that records every buy and sell and d
 
 ## Run it
 
-Requirements: Docker (with Compose) and `make`.
+Requirements: Docker (with Compose), `make` and `openssl`.
 
 ```bash
 make up        # builds and starts everything; open http://localhost:3000
@@ -17,6 +17,8 @@ make down      # stop (make reset also deletes the data)
 ```
 
 Run `make` to list all targets.
+
+The first `make up` creates `.env` with two local encryption keys for personal data ([ADR-0012](docs/adr/0012-encryption-of-personal-data-at-rest.md)). `.env` is ignored by git. Keep it: without its keys, the stored emails cannot be read, and only `make reset` starts over.
 
 ## How this repository works
 

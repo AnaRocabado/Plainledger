@@ -2,9 +2,13 @@
 // They go through the web origin, exactly like a browser: Nginx -> backend -> PostgreSQL.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { Session } from "./session.mjs";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const PRINCIPLE = "Show the real numbers, not the flattering ones.";
+// A fixed smoke account: registered on the first run, logged in on later runs.
+const SMOKE_EMAIL = "smoke-test@example.com";
+const SMOKE_PASSWORD = "smoke-test-password-1";
 
 async function get(path) {
   const response = await fetch(new URL(path, BASE_URL), { redirect: "manual" });
@@ -59,11 +63,35 @@ describe(`stack at ${BASE_URL}`, () => {
   });
 
   it("[FOUND-AC-05] proxies /api to the backend, which answers unknown paths with Problem Details", async () => {
-    const { response, body } = await get("/api/does-not-exist");
+    const session = new Session(BASE_URL);
+    await session.signIn(SMOKE_EMAIL, SMOKE_PASSWORD);
+
+    const { response, body } = await session.request("GET", "/api/does-not-exist");
 
     assert.equal(response.status, 404);
     assert.match(response.headers.get("content-type") ?? "", /^application\/problem\+json/);
     assert.equal(JSON.parse(body).status, 404);
+  });
+
+  it("[ACCT-AC-10] answers 401 to anonymous clients, without revealing whether a path exists", async () => {
+    for (const path of ["/api/me", "/api/does-not-exist"]) {
+      const { response, body } = await get(path);
+
+      assert.equal(response.status, 401, path);
+      assert.match(response.headers.get("content-type") ?? "", /^application\/problem\+json/, path);
+      assert.equal(JSON.parse(body).status, 401, path);
+    }
+  });
+
+  it("[ACCT-AC-01] registers or logs in through the web origin, with the session in a cookie", async () => {
+    const session = new Session(BASE_URL);
+    await session.signIn(SMOKE_EMAIL, SMOKE_PASSWORD);
+
+    const { response, body } = await session.request("GET", "/api/me");
+
+    assert.equal(response.status, 200);
+    assert.equal(JSON.parse(body).email, SMOKE_EMAIL);
+    assert.ok(session.cookie("SESSION"), "a SESSION cookie was set");
   });
 
   it("redirects relative to the web origin and does not reveal the server version", async () => {

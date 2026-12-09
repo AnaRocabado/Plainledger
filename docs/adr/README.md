@@ -15,3 +15,6 @@ Short records of decisions that shape the system, with their trade-offs. Format:
 | [0007](0007-server-side-sessions.md) | Server-side sessions with a same-origin cookie | Accepted |
 | [0008](0008-spring-data-jdbc-and-flyway.md) | Spring Data JDBC and Flyway for persistence | Accepted |
 | [0009](0009-acceptance-criteria-traceability.md) | Acceptance criteria traceability enforced in CI | Accepted |
+| [0010](0010-argon2id-password-hashing.md) | Passwords hashed with Argon2id, never encrypted | Accepted |
+| [0011](0011-react-router-and-tanstack-query.md) | React Router and TanStack Query in the frontend | Accepted |
+| [0012](0012-encryption-of-personal-data-at-rest.md) | Personal data encrypted at rest (AES-256-GCM), with a keyed hash for lookups | Accepted |
