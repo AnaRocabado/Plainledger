@@ -4,7 +4,7 @@ Plan: [plan.md](plan.md)
 
 Each task is one commit that leaves the build green, created only after the owner confirms it. Tick a task only when its checks are green. The first implementation task (T2) sets the spec to `in-progress`.
 
-- [ ] **T1** — Write ADR-0010 (Argon2id for passwords), ADR-0011 (React Router and TanStack Query) and ADR-0012 (encryption of personal data at rest), and add them to the ADR index
+- [x] **T1** — Write ADR-0010 (Argon2id for passwords), ADR-0011 (React Router and TanStack Query) and ADR-0012 (encryption of personal data at rest), and add them to the ADR index
   - Covers: plan decisions (no AC)
   - Done when: the three ADRs record context, decision, consequences and alternatives, as approved in the plan
 
