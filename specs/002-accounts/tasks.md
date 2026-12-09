@@ -8,7 +8,7 @@ Each task is one commit that leaves the build green, created only after the owne
   - Covers: plan decisions (no AC)
   - Done when: the three ADRs record context, decision, consequences and alternatives, as approved in the plan
 
-- [ ] **T2** — Add the email rule and the personal data primitives, without Spring wiring: `EmailAddress` (`accounts.domain`), `PersonalDataCipher` (AES-256-GCM) and `LookupHasher` (HMAC-SHA256) (`shared.crypto`)
+- [x] **T2** — Add the email rule and the personal data primitives, without Spring wiring: `EmailAddress` (`accounts.domain`), `PersonalDataCipher` (AES-256-GCM) and `LookupHasher` (HMAC-SHA256) (`shared.crypto`)
   - Covers: ACCT-AC-02 (normalization), ACCT-AC-15 (encryption properties)
   - Done when, in unit tests:
     - normalization is idempotent and ignores letter case;

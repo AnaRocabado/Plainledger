@@ -2,7 +2,7 @@
 id: "002"
 title: Accounts
 prefix: ACCT
-status: approved
+status: in-progress
 ---
 
 # 002 — Accounts
