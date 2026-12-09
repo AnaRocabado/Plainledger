@@ -2,6 +2,8 @@
 
 Spec: [spec.md](spec.md) · Approved by the owner on 2026-12-08
 
+> **Amended during task T4 (2026-12-09):** `GET /api/auth/csrf` answers `204` and only sets the cookie, instead of returning the token in the body. With `csrf().spa()`, the value exposed to handlers is masked (protection against BREACH), and the server checks the header against the raw cookie value, so a token taken from the body would be rejected. The web app reads the cookie, as planned.
+
 ## Approach
 
 Add Spring Security and Spring Session JDBC to the backend, a new `accounts` feature, protection of personal data at rest, and the first real screens to the frontend.
@@ -24,7 +26,7 @@ All paths are under `/api`. Bodies are JSON and errors are Problem Details.
 
 | Method | Path | Session | CSRF token | Success | Errors |
 |---|---|---|---|---|---|
-| `GET` | `/api/auth/csrf` | public | — | `200` `{headerName, token}`; sets the `XSRF-TOKEN` cookie | — |
+| `GET` | `/api/auth/csrf` | public | — | `204`; sets the `XSRF-TOKEN` cookie | — |
 | `POST` | `/api/auth/register` | public | required | `201` `{id, email}`, `Location: /api/me`, new `SESSION` cookie | `400`, `403`, `409` |
 | `POST` | `/api/auth/login` | public | required | `200` `{id, email}`, new `SESSION` cookie | `400`, `401`, `403` |
 | `POST` | `/api/auth/logout` | required | required | `204`; session deleted, cookie cleared | `401`, `403` |

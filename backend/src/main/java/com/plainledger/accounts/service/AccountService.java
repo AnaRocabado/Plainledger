@@ -70,6 +70,13 @@ public class AccountService {
         return users.findById(id).map(this::toAccount);
     }
 
+    /** The principal for a login, with the stored hash that the password is checked against. */
+    @Transactional(readOnly = true)
+    Optional<AuthenticatedAccount> findForAuthentication(EmailAddress email) {
+        return users.findByEmailLookup(emailLookup.hash(email.value()))
+                .map(row -> new AuthenticatedAccount(row.id(), row.passwordHash()));
+    }
+
     private Account toAccount(AppUserRow row) {
         String email = emailCipher.decrypt(row.emailCiphertext(), emailAssociatedData(row.id()));
         return new Account(row.id(), new EmailAddress(email));

@@ -29,7 +29,7 @@ Each task is one commit that leaves the build green, created only after the owne
     - a duplicate email is rejected, also under a race;
     - `make up` works from a fresh clone, and `.env` is ignored by git.
 
-- [ ] **T4** — Turn on Spring Security with registration, login and the current account:
+- [x] **T4** — Turn on Spring Security with registration, login and the current account:
   - `SecurityConfiguration` (public list, `csrf.spa()`, Problem Details for `401`/`403`, `ERROR` dispatch);
   - the Spring Session tables migration and session properties;
   - `AuthenticatedAccount` (identifier only) and `AccountUserDetailsService`;

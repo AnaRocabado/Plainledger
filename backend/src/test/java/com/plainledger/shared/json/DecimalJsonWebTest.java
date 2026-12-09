@@ -1,7 +1,10 @@
 package com.plainledger.shared.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
+import com.plainledger.shared.security.SecurityConfiguration;
 import com.plainledger.testsupport.Verifies;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
@@ -16,9 +19,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The decimal contract as seen through the real Spring MVC message conversion. */
+/**
+ * The decimal contract as seen through the real Spring MVC message conversion, by an authenticated
+ * client with a CSRF token (spec 002 secures every API endpoint).
+ */
 @WebMvcTest(DecimalJsonWebTest.EchoController.class)
-@Import(DecimalJsonWebTest.EchoController.class)
+@Import({DecimalJsonWebTest.EchoController.class, SecurityConfiguration.class})
 class DecimalJsonWebTest {
 
     @Autowired
@@ -43,7 +49,7 @@ class DecimalJsonWebTest {
     @Test
     @Verifies("FOUND-AC-06")
     void responsesCarryDecimalsAsPlainStrings() {
-        assertThat(mvc.get().uri("/api/test/decimal"))
+        assertThat(mvc.get().uri("/api/test/decimal").with(user("ana")))
                 .hasStatusOk()
                 .bodyJson()
                 .isLenientlyEqualTo("{\"value\": \"0.00000001\"}");
@@ -84,6 +90,8 @@ class DecimalJsonWebTest {
     private MockMvcTester.MockMvcRequestBuilder post(String body) {
         return mvc.post()
                 .uri("/api/test/decimal")
+                .with(user("ana"))
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
     }
