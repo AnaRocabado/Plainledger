@@ -1,6 +1,6 @@
 # Plainledger: one entry point for humans, CI and AI agents. Run `make` to list the targets.
 .DEFAULT_GOAL := help
-.PHONY: help up down reset logs dev-db verify backend-verify frontend-verify tools-test traceability smoke fmt clean
+.PHONY: help keys up down reset logs dev-db verify backend-verify frontend-verify tools-test traceability smoke fmt clean
 
 COMPOSE := docker compose
 WEB_URL := http://localhost:$(or $(WEB_PORT),3000)
@@ -11,21 +11,25 @@ help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 # ---- Run the system --------------------------------------------------------------------------
+# Every target that runs Docker Compose needs the local encryption keys in .env (ADR-0012).
 
-up: ## Build and start everything; returns once the app is healthy
+keys: ## Generate the local encryption keys in .env if they are missing (never replaces a key)
+	@sh tools/local-keys.sh
+
+up: keys ## Build and start everything; returns once the app is healthy
 	$(COMPOSE) up --build --detach --wait
 	@echo "Plainledger is running at $(WEB_URL)"
 
-down: ## Stop all services (data is kept)
+down: keys ## Stop all services (data is kept)
 	$(COMPOSE) down
 
-reset: ## Stop all services and delete the database volume
+reset: keys ## Stop all services and delete the database volume
 	$(COMPOSE) down --volumes
 
-logs: ## Follow the logs of all services
+logs: keys ## Follow the logs of all services
 	$(COMPOSE) logs --follow
 
-dev-db: ## Start only PostgreSQL on localhost:5432, to run the backend from an IDE
+dev-db: keys ## Start only PostgreSQL on localhost:5432, to run the backend from an IDE
 	$(COMPOSE) -f docker-compose.yml -f docker-compose.dev.yml up --detach --wait db
 
 # ---- Verify ----------------------------------------------------------------------------------

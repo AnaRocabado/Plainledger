@@ -17,7 +17,7 @@ Each task is one commit that leaves the build green, created only after the owne
     - tampering, a different row identifier or a wrong key are rejected;
     - the lookup hash is deterministic and depends on the key.
 
-- [ ] **T3** — Store accounts. Without turning on web security yet, add:
+- [x] **T3** — Store accounts. Without turning on web security yet, add:
   - `spring-security-crypto` and BouncyCastle, and the Argon2id password encoder;
   - key properties that fail at startup if invalid, with fixed test keys for integration tests;
   - the Flyway migration for `app_user`, `AppUserRow`, `AppUserRepository`;
